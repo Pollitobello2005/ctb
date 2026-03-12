@@ -1,0 +1,179 @@
+# =======================================================
+# Rasa NLU — Datos de entrenamiento
+# =======================================================
+version: "3.1"
+
+nlu:
+
+# --- Saludos ---
+- intent: saludar
+  examples: |
+    - hola
+    - buenos días
+    - buenas tardes
+    - buenas noches
+    - qué tal
+    - hey
+    - hola bot
+    - buenas
+
+# --- Despedidas ---
+- intent: despedir
+  examples: |
+    - adiós
+    - hasta luego
+    - chao
+    - nos vemos
+    - bye
+    - gracias, eso es todo
+    - listo, gracias
+
+# --- Segmentación celular ---
+- intent: pedir_segmentacion_celular
+  examples: |
+    - necesito segmentar células
+    - quiero hacer segmentación celular
+    - puedes segmentar esta imagen
+    - segmentar núcleos
+    - segmentación de mi imagen
+    - necesito segmentar estas células
+    - haz una segmentación celular
+    - quiero segmentar una imagen de microscopía
+    - segmenta esta imagen por favor
+    - necesito una máscara de segmentación
+
+# --- Conteo de células ---
+- intent: pedir_conteo_celulas
+  examples: |
+    - cuántas células hay
+    - contar células
+    - necesito un conteo celular
+    - cuenta las células de esta imagen
+    - quiero saber cuántas células hay
+    - conteo automático de células
+    - cuántos núcleos hay en la imagen
+
+# --- Fluorescencia ---
+- intent: pedir_analisis_fluorescencia
+  examples: |
+    - análisis de fluorescencia
+    - medir intensidad de fluorescencia
+    - analizar fluorescencia
+    - necesito medir la fluorescencia
+    - intensidad media por célula
+    - análisis de intensidad fluorescente
+
+# --- Tracking celular ---
+- intent: pedir_tracking_celular
+  examples: |
+    - tracking de células
+    - seguimiento celular
+    - rastrear células en el tiempo
+    - necesito tracking celular
+    - seguimiento temporal de células
+    - rastreo de células en serie temporal
+
+# --- Macros ImageJ/Fiji ---
+- intent: pedir_macro_imagej
+  examples: |
+    - ejecutar macro de fiji
+    - correr macro de imagej
+    - necesito una macro de fiji
+    - procesar con imagej
+    - aplicar macro fiji
+    - ejecutar script de imagej
+
+# --- Selección de herramienta ---
+- intent: seleccionar_herramienta
+  examples: |
+    - usa [cellpose](herramienta)
+    - quiero usar [stardist](herramienta)
+    - prefiero [deepcell](herramienta)
+    - con [cellpose](herramienta)
+    - [stardist](herramienta)
+    - elige [cellpose](herramienta)
+    - usa [ilastik](herramienta)
+    - con [fiji](herramienta)
+    - [deepcell](herramienta) por favor
+
+# --- Consultar estado ---
+- intent: consultar_estado
+  examples: |
+    - ya terminó mi análisis
+    - cuál es el estado de mi tarea
+    - está listo mi resultado
+    - cómo va mi procesamiento
+    - ya está lista mi imagen
+    - estado de mi job
+
+# --- Ayuda ---
+- intent: pedir_ayuda
+  examples: |
+    - ayuda
+    - qué puedes hacer
+    - cuáles son tus funciones
+    - cómo funciona esto
+    - qué herramientas tienes
+    - necesito ayuda
+    - help
+    - qué haces
+
+# --- Parámetros ---
+- intent: enviar_parametros
+  examples: |
+    - diámetro [30](parametro_valor)
+    - modelo [cyto2](parametro_valor)
+    - canales [grayscale](parametro_valor)
+    - diámetro=[30](parametro_valor) canales=[grayscale](parametro_valor)
+    - usa modelo [nuclei](parametro_valor)
+    - con diámetro [50](parametro_valor)
+
+# --- Confirmar ---
+- intent: confirmar
+  examples: |
+    - sí
+    - claro
+    - dale
+    - adelante
+    - por supuesto
+    - ok
+    - correcto
+    - sí, procede
+
+# --- Negar ---
+- intent: negar
+  examples: |
+    - no
+    - nope
+    - nel
+    - no quiero
+    - cancela
+    - mejor no
+    - no, gracias
+
+# --- Sinónimos de herramientas ---
+- synonym: cellpose
+  examples: |
+    - cell pose
+    - CellPose
+    - CELLPOSE
+
+- synonym: stardist
+  examples: |
+    - star dist
+    - StarDist
+    - STARDIST
+
+- synonym: deepcell
+  examples: |
+    - deep cell
+    - DeepCell
+    - DEEPCELL
+
+# --- Regex para parámetros ---
+- regex: parametro_valor
+  examples: |
+    - \d+
+    - cyto\d?
+    - nuclei
+    - grayscale

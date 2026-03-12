@@ -1,0 +1,64 @@
+# =======================================================
+# Rasa — Stories (flujos de conversación)
+# =======================================================
+version: "3.1"
+
+stories:
+
+# --- Flujo principal: Segmentación completa ---
+- story: segmentacion celular con seleccion de herramienta
+  steps:
+    - intent: saludar
+    - action: action_verificar_usuario
+    - action: utter_saludar
+    - intent: pedir_segmentacion_celular
+    - action: utter_preguntar_herramienta
+    - intent: seleccionar_herramienta
+      entities:
+        - herramienta: cellpose
+    - action: utter_pedir_imagen
+    # Aquí el usuario envía imagen (manejado por action_recibir_imagen)
+    - intent: confirmar
+    - action: action_recibir_imagen
+    - action: action_procesar_imagen
+
+# --- Flujo directo: usuario indica herramienta desde el inicio ---
+- story: segmentacion directa con herramienta
+  steps:
+    - intent: pedir_segmentacion_celular
+    - action: action_verificar_usuario
+    - action: utter_preguntar_herramienta
+    - intent: seleccionar_herramienta
+      entities:
+        - herramienta: stardist
+    - action: utter_pedir_imagen
+
+# --- Conteo de células ---
+- story: conteo celular
+  steps:
+    - intent: pedir_conteo_celulas
+    - action: action_verificar_usuario
+    - action: utter_preguntar_herramienta
+    - intent: seleccionar_herramienta
+    - action: utter_pedir_imagen
+
+# --- Consultar estado ---
+- story: consultar estado de job
+  steps:
+    - intent: consultar_estado
+    - action: action_consultar_estado
+
+# --- Pedir ayuda ---
+- story: pedir ayuda
+  steps:
+    - intent: pedir_ayuda
+    - action: utter_pedir_ayuda
+
+# --- Saludar y despedir ---
+- story: saludo y despedida
+  steps:
+    - intent: saludar
+    - action: action_verificar_usuario
+    - action: utter_saludar
+    - intent: despedir
+    - action: utter_despedir

@@ -1,0 +1,138 @@
+# =============================================================
+# Chatbot Científico — Docker Compose Base
+# =============================================================
+# Servicios:
+#   - rasa-server:    Rasa Open Source (NLU + Core + Telegram channel)
+#   - action-server:  Rasa SDK Action Server (Custom Actions, orquestación GPU)
+#   - duckling:       Extractor de entidades (fechas, números, dimensiones)
+#
+# Los contenedores de PROCESAMIENTO científico (CellPose, StarDist, etc.)
+# NO van aquí. Son efímeros: se lanzan bajo demanda desde action-server
+# vía el Docker SDK de Python (docker-py).
+# =============================================================
+
+version: "3.8"
+
+# ---- Red interna ----
+networks:
+  bot-network:
+    driver: bridge
+    name: bot-network
+
+# ---- Volúmenes persistentes ----
+volumes:
+  rasa-models:
+    driver: local
+  shared-input:
+    driver: local
+  shared-output:
+    driver: local
+  shared-models:
+    driver: local
+  shared-logs:
+    driver: local
+
+services:
+  # ============================================
+  # RASA SERVER — NLU + Diálogo + Canal Telegram
+  # ============================================
+  rasa-server:
+    build:
+      context: ./rasa
+      dockerfile: Dockerfile
+    container_name: rasa-server
+    ports:
+      - "5005:5005"       # API REST de Rasa
+    volumes:
+      - ./rasa:/app       # Código fuente (hot-reload en dev)
+      - rasa-models:/app/models
+    environment:
+      - TELEGRAM_ACCESS_TOKEN=${TELEGRAM_ACCESS_TOKEN}
+      - TELEGRAM_VERIFY=${TELEGRAM_VERIFY}
+      - TELEGRAM_WEBHOOK_URL=${TELEGRAM_WEBHOOK_URL}
+    networks:
+      - bot-network
+    depends_on:
+      duckling:
+        condition: service_started
+      action-server:
+        condition: service_started
+    # Comando: levantar servidor con credenciales Telegram
+    command: >
+      run
+      --enable-api
+      --cors "*"
+      --port 5005
+      --credentials /app/credentials.yml
+      --endpoints /app/endpoints.yml
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5005/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================
+  # ACTION SERVER — Custom Actions + Orquestación
+  # ============================================
+  # NOTA CRÍTICA: Este contenedor necesita acceso al socket de Docker
+  # del host para poder lanzar contenedores de procesamiento GPU.
+  # Esto es un trade-off de seguridad aceptable en un servidor local
+  # dedicado a investigación (no expuesto a internet público).
+  # ============================================
+  action-server:
+    build:
+      context: ./actions
+      dockerfile: Dockerfile
+    container_name: action-server
+    ports:
+      - "5055:5055"       # Endpoint del Action Server
+    volumes:
+      # Socket Docker del host → permite lanzar contenedores GPU
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Datos compartidos (mismos paths que los contenedores GPU)
+      - ./shared/input:/data/input
+      - ./shared/output:/data/output
+      - ./shared/models:/data/models
+      - ./shared/logs:/data/logs
+      # Registry de procesadores
+      - ./processors/registry.yml:/app/registry.yml:ro
+    environment:
+      - TELEGRAM_ACCESS_TOKEN=${TELEGRAM_ACCESS_TOKEN}
+      - AUTHORIZED_CHAT_IDS=${AUTHORIZED_CHAT_IDS}
+      - MAX_JOBS_PER_HOUR=${MAX_JOBS_PER_HOUR:-5}
+      - PROCESSING_TIMEOUT=${PROCESSING_TIMEOUT:-600}
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
+      # Paths dentro del HOST para montar en contenedores GPU
+      - HOST_SHARED_INPUT=${PWD}/shared/input
+      - HOST_SHARED_OUTPUT=${PWD}/shared/output
+      - HOST_SHARED_MODELS=${PWD}/shared/models
+    networks:
+      - bot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5055/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================
+  # DUCKLING — Extractor de entidades estructuradas
+  # ============================================
+  # Útil para extraer dimensiones, números y unidades
+  # de los mensajes del investigador (ej: "diámetro=30μm")
+  # ============================================
+  duckling:
+    image: rasa/duckling:0.2.0.2-r2
+    container_name: duckling
+    ports:
+      - "8000:8000"
+    networks:
+      - bot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

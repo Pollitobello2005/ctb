@@ -1,0 +1,74 @@
+# =======================================================
+# Rasa NLU + Core — Pipeline y Políticas
+# =======================================================
+# Pipeline: SpaCy (español) + DIETClassifier + ResponseSelector
+# Políticas: MemoizationPolicy + RulePolicy + TEDPolicy
+# =======================================================
+
+language: es    # Español como idioma principal
+
+pipeline:
+  # --- Tokenización y features ---
+  - name: SpacyNLP
+    model: es_core_news_md    # Modelo español de spaCy
+  - name: SpacyTokenizer
+  - name: SpacyFeaturizer
+  - name: RegexFeaturizer
+  - name: LexicalSyntacticFeaturizer
+
+  # --- Count vectors para capturar n-gramas ---
+  - name: CountVectorsFeaturizer
+    analyzer: word
+    min_ngram: 1
+    max_ngram: 2
+  - name: CountVectorsFeaturizer
+    analyzer: char_wb
+    min_ngram: 1
+    max_ngram: 4
+
+  # --- Extractor de entidades de Duckling (números, dimensiones) ---
+  - name: DucklingEntityExtractor
+    url: "http://duckling:8000"
+    dimensions:
+      - number
+      - distance
+
+  # --- Extractor de entidades por regex ---
+  - name: RegexEntityExtractor
+    case_sensitive: false
+
+  # --- Clasificador principal de intents ---
+  - name: DIETClassifier
+    epochs: 100
+    constrain_similarities: true
+    entity_recognition: true
+
+  # --- Validar entidades con mapeo ---
+  - name: EntitySynonymMapper
+
+  # --- Selector de respuestas (para FAQs) ---
+  - name: ResponseSelector
+    epochs: 100
+
+policies:
+  # --- Reglas deterministas (máxima prioridad) ---
+  - name: RulePolicy
+    core_fallback_threshold: 0.3
+    core_fallback_action_name: action_default_fallback
+
+  # --- Memorización exacta de stories ---
+  - name: MemoizationPolicy
+    max_history: 5
+
+  # --- Predicción con embeddings (conversaciones nuevas) ---
+  - name: TEDPolicy
+    max_history: 10
+    epochs: 50
+    constrain_similarities: true
+
+  # --- Fallback si NLU no es confiable ---
+  - name: FallbackPolicy
+    nlu_threshold: 0.4
+    ambiguity_threshold: 0.1
+    core_threshold: 0.3
+    fallback_action_name: action_default_fallback

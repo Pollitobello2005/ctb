@@ -1,0 +1,60 @@
+# =======================================================
+# Registry de Procesadores Científicos
+# =======================================================
+# Este archivo es la ÚNICA fuente de verdad para añadir o
+# modificar procesadores. El Action Server lo lee dinámicamente.
+#
+# Para añadir un nuevo procesador:
+#   1. Crear carpeta processors/<nombre>/
+#   2. Crear Dockerfile, requirements.txt, run.py
+#   3. docker build -t <nombre>-processor processors/<nombre>/
+#   4. Añadir entrada aquí
+#   5. Añadir intent + ejemplos en rasa/data/nlu.yml
+#   6. Re-entrenar: rasa train
+# =======================================================
+
+cellpose:
+  image: cellpose-processor
+  gpu_required: true
+  estimated_time: "45s"
+  description: "Segmentación celular generalista (células, núcleos, citoplasma)"
+  default_params:
+    model: "cyto2"
+    diameter: null    # auto-detectar
+    channels: [0, 0]  # grayscale por defecto
+
+stardist:
+  image: stardist-processor
+  gpu_required: true
+  estimated_time: "30s"
+  description: "Segmentación de núcleos con forma de estrella (star-convex)"
+  default_params:
+    model: "2D_versatile_fluo"
+    prob_thresh: 0.5
+    nms_thresh: 0.4
+
+deepcell:
+  image: deepcell-processor
+  gpu_required: true
+  estimated_time: "60s"
+  description: "Segmentación profunda multicelular (nuclear + citoplasmática)"
+  default_params:
+    compartment: "whole-cell"
+    image_mpp: 0.5
+
+ilastik:
+  image: ilastik-processor
+  gpu_required: false
+  estimated_time: "120s"
+  description: "Clasificación de píxeles con aprendizaje interactivo"
+  default_params:
+    project_file: null  # El usuario debe proveer .ilp
+    export_source: "Simple Segmentation"
+
+fiji-macro:
+  image: fiji-processor
+  gpu_required: false
+  estimated_time: "30s"
+  description: "Ejecución de macros ImageJ/Fiji"
+  default_params:
+    macro_file: null   # El usuario debe proveer .ijm

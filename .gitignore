@@ -1,0 +1,38 @@
+# === Entorno ===
+.env
+*.env.local
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# === Datos compartidos (imágenes, resultados, modelos pesados) ===
+shared/input/*
+shared/output/*
+shared/models/*
+shared/logs/*
+!shared/input/.gitkeep
+!shared/output/.gitkeep
+!shared/models/.gitkeep
+!shared/logs/.gitkeep
+
+# === Modelos Rasa entrenados ===
+rasa/models/*.tar.gz
+
+# === Docker ===
+*.log
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === OS ===
+.DS_Store
+Thumbs.db

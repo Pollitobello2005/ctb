@@ -1,0 +1,37 @@
+# =======================================================
+# Rasa — Reglas deterministas
+# =======================================================
+version: "3.1"
+
+rules:
+
+# --- Siempre responder al saludo ---
+- rule: Responder al saludo
+  steps:
+    - intent: saludar
+    - action: action_verificar_usuario
+    - action: utter_saludar
+
+# --- Siempre responder a la despedida ---
+- rule: Responder a la despedida
+  steps:
+    - intent: despedir
+    - action: utter_despedir
+
+# --- Siempre responder ayuda ---
+- rule: Responder ayuda
+  steps:
+    - intent: pedir_ayuda
+    - action: utter_pedir_ayuda
+
+# --- Fallback cuando NLU no es confiable ---
+- rule: Fallback ante baja confianza
+  steps:
+    - intent: nlu_fallback
+    - action: action_default_fallback
+
+# --- Consultar estado siempre disponible ---
+- rule: Consultar estado de job
+  steps:
+    - intent: consultar_estado
+    - action: action_consultar_estado

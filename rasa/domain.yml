@@ -1,0 +1,129 @@
+# =======================================================
+# Rasa — Dominio del Bot Científico
+# =======================================================
+version: "3.1"
+
+# --- Intents ---
+intents:
+  - saludar
+  - despedir
+  - pedir_segmentacion_celular
+  - pedir_conteo_celulas
+  - pedir_analisis_fluorescencia
+  - pedir_tracking_celular
+  - pedir_macro_imagej
+  - seleccionar_herramienta
+  - consultar_estado
+  - pedir_ayuda
+  - enviar_parametros
+  - confirmar
+  - negar
+
+# --- Entidades ---
+entities:
+  - herramienta       # cellpose, stardist, deepcell, ilastik, fiji
+  - parametro_nombre  # diametro, modelo, canales
+  - parametro_valor   # 30, cyto2, grayscale
+  - numero            # Duckling
+  - distancia         # Duckling
+
+# --- Slots ---
+slots:
+  herramienta_seleccionada:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: herramienta
+  parametros_usuario:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  imagen_path:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  job_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+# --- Respuestas del bot ---
+responses:
+  utter_saludar:
+    - text: |
+        ¡Hola! 🔬 Soy tu asistente de análisis de imágenes científicas.
+        Puedo ayudarte con:
+        • Segmentación celular (CellPose, StarDist, DeepCell)
+        • Conteo de células
+        • Análisis de fluorescencia
+        • Tracking celular
+        • Macros ImageJ/Fiji
+        
+        Envíame una imagen o dime qué necesitas analizar.
+
+  utter_despedir:
+    - text: "¡Hasta luego! 👋 Si necesitas más análisis, aquí estaré."
+
+  utter_preguntar_herramienta:
+    - text: |
+        ¿Qué herramienta prefieres para la segmentación?
+        1️⃣ **CellPose** — Segmentación general (recomendado)
+        2️⃣ **StarDist** — Optimizado para núcleos
+        3️⃣ **DeepCell** — Segmentación profunda multicelular
+
+  utter_pedir_imagen:
+    - text: "📸 Perfecto. Envíame la imagen y opcionalmente indica parámetros (ej: `diámetro=30, modelo=cyto2`)."
+
+  utter_imagen_recibida:
+    - text: "📥 Imagen recibida. Procesando con **{herramienta_seleccionada}**... ⏳"
+
+  utter_pedir_ayuda:
+    - text: |
+        🔬 **¿Qué puedo hacer?**
+        
+        📌 **Segmentación celular**: Envía una imagen y elige entre CellPose, StarDist o DeepCell.
+        📌 **Conteo de células**: Segmento y cuento las células automáticamente.
+        📌 **Fluorescencia**: Analizo intensidades de fluorescencia por región.
+        📌 **Tracking**: Seguimiento de células en series temporales.
+        📌 **Macros Fiji**: Ejecuto macros de ImageJ/Fiji sobre tus imágenes.
+        
+        💡 Escribe lo que necesitas o simplemente envía una imagen.
+
+  utter_no_autorizado:
+    - text: "🚫 Lo siento, no estás autorizado para usar este servicio. Contacta al administrador."
+
+  utter_default_fallback:
+    - text: "🤔 No entendí bien. ¿Podrías reformularlo? Escribe 'ayuda' para ver qué puedo hacer."
+
+  utter_en_cola:
+    - text: "📋 Tu tarea **{job_id}** está en cola. Te notificaré cuando esté lista."
+
+  utter_tarea_completada:
+    - text: "✅ ¡Tarea **{job_id}** completada!"
+
+  utter_tarea_fallida:
+    - text: "❌ La tarea **{job_id}** falló. Revisa los parámetros e intenta de nuevo."
+
+# --- Acciones personalizadas ---
+actions:
+  - action_verificar_usuario
+  - action_recibir_imagen
+  - action_procesar_imagen
+  - action_consultar_estado
+  - action_listar_herramientas
+  - action_default_fallback
+
+# --- Formularios (para recolectar parámetros paso a paso) ---
+forms:
+  form_procesamiento:
+    required_slots:
+      - herramienta_seleccionada
+
+# --- Configuración de sesión ---
+session_config:
+  session_expiration_time: 60    # minutos
+  carry_over_slots_to_new_session: true

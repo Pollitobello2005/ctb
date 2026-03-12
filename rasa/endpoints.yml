@@ -1,0 +1,9 @@
+# =======================================================
+# Rasa — Endpoints
+# =======================================================
+
+action_endpoint:
+  url: "http://action-server:5055/webhook"
+
+# Duckling para extracción de entidades estructuradas
+# (configurado directamente en el pipeline de config.yml)

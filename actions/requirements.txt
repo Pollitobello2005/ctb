@@ -1,0 +1,6 @@
+rasa-sdk==3.6.2
+docker==7.0.0          # Docker SDK para Python (lanzar contenedores GPU)
+pyyaml>=6.0            # Leer registry.yml
+requests>=2.31         # HTTP requests (Telegram file download)
+Pillow>=10.0           # Validación básica de imágenes
+nvidia-ml-py3>=7.352   # Bindings nvidia-smi (monitoreo VRAM)
